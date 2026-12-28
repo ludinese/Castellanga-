@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stazione di Castellanga — Tabellone</title>
+<style>
+:root{--blue:#082d66;--yellow:#ffd400;--ink:#111;--bg:#111827}
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,Helvetica,sans-serif}
+header{background:var(--blue);padding:18px 16px;text-align:center;border-bottom:7px solid var(--yellow)}
+h1{margin:0;font-size:clamp(25px,5vw,46px);letter-spacing:2px}
+.sub{margin-top:5px;font-weight:bold;letter-spacing:3px;font-size:12px}
+.toolbar{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px}
+button{border:0;border-radius:8px;padding:12px 17px;font-size:16px;font-weight:bold;cursor:pointer}
+.primary{background:var(--yellow);color:#111}.secondary{background:#e7eaf0;color:#111}
+main{padding:0 14px 24px;max-width:1500px;margin:auto}
+.boards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.board{background:#050505;border:5px solid #26364d;box-shadow:0 5px 18px #0008;overflow:hidden}
+.board h2{background:var(--yellow);color:#000;margin:0;padding:10px;text-align:center;font-size:clamp(20px,3vw,30px);letter-spacing:2px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{background:#082d66;color:#fff;padding:9px 4px;font-size:clamp(10px,1.2vw,15px);border:1px solid #55709b}
+td{background:#ffd400;color:#090909;text-align:center;padding:12px 4px;font-size:clamp(12px,1.35vw,17px);font-weight:bold;border:1px solid #a88c00;overflow-wrap:anywhere}
+tr:nth-child(even) td{background:#ffe45a}
+.empty{padding:25px 8px;text-align:center;color:#333;background:#ffd400;font-weight:bold}
+#manage{display:none;background:#f4f6fa;color:#111;border-radius:12px;padding:16px;margin:10px auto 20px;max-width:900px}
+#manage.open{display:block}
+#manage h2{margin:0 0 12px;color:#082d66}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button.active{background:#082d66;color:#fff}
+form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{font-size:13px;font-weight:bold;display:flex;flex-direction:column;gap:5px}
+input,select{width:100%;padding:11px;border:1px solid #9aa5b5;border-radius:7px;font-size:16px;background:#fff;color:#111}
+.actions{display:flex;gap:8px;flex-wrap:wrap;grid-column:1/-1}
+.rows{margin-top:15px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;background:#fff;border:1px solid #ccd2dc;border-radius:8px;margin-top:7px;color:#111}
+.item small{display:block;color:#444;margin-top:3px}
+.item button{padding:8px 10px;font-size:13px}
+.note{text-align:center;color:#cbd5e1;font-size:12px;padding:5px 12px 20px}
+@media(max-width:760px){.boards{grid-template-columns:1fr}form{grid-template-columns:1fr 1fr}td{padding:10px 2px}}
+@media(max-width:430px){form{grid-template-columns:1fr}.item{align-items:flex-start;flex-direction:column}.item .itembuttons{display:flex;gap:7px}}
+</style>
+</head>
+<body>
+<header><h1>CASTELLANGA</h1><div class="sub">QUADRO INFORMAZIONI AL PUBBLICO</div></header>
+<div class="toolbar">
+<button class="primary" id="manageBtn" type="button">⚙ Gestione treni</button>
+<button class="secondary" id="resetBtn" type="button">Ripristina dati demo</button>
+</div>
+<section id="manage" aria-hidden="true">
+<h2>Gestione tabellone</h2>
+<div class="tabs">
+<button type="button" class="active" data-kind="partenze">Aggiungi partenza</button>
+<button type="button" data-kind="arrivi">Aggiungi arrivo</button>
+</div>
+<form id="trainForm">
+<label>Numero treno<input id="numero" required maxlength="12" placeholder="es. RV 2045"></label>
+<label>Provenienza / Destinazione<input id="localita" required maxlength="32" placeholder="es. Torino Porta Nuova"></label>
+<label>Orario<input id="orario" required type="time" value="10:30"></label>
+<label>Ritardo
+<select id="ritardo"><option value="0">Regolare</option><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select>
+</label>
+<label>Binario<input id="binario" required maxlength="4" placeholder="es. 2"></label>
+<label>Stato<select id="stato"><option>In orario</option><option>In arrivo</option><option>In partenza</option><option>Cancellato</option></select></label>
+<div class="actions"><button class="primary" type="submit">＋ Aggiungi treno</button><button class="secondary" id="closeBtn" type="button">Chiudi gestione</button></div>
+</form>
+<div class="rows" id="manageRows"></div>
+</section>
+<main><div class="boards">
+<section class="board"><h2>PARTENZE</h2><table><thead><tr><th style="width:18%">TRENO</th><th style="width:34%">DESTINAZIONE</th><th style="width:16%">ORA</th><th style="width:13%">RIT.</th><th style="width:19%">BIN.</th></tr></thead><tbody id="partenzeBody"></tbody></table></section>
+<section class="board"><h2>ARRIVI</h2><table><thead><tr><th style="width:18%">TRENO</th><th style="width:34%">PROVENIENZA</th><th style="width:16%">ORA</th><th style="width:13%">RIT.</th><th style="width:19%">BIN.</th></tr></thead><tbody id="arriviBody"></tbody></table></section>
+</div></main>
+<div class="note">STAZIONE DI CASTELLANGA · SERVIZIO INFORMAZIONI</div>
+<script>
+(function(){
+const KEY='castellanga_trains_v5';
+const demo=[
+{id:1,kind:'partenze',numero:'REG 2104',localita:'Torino PN',orario:'09:42',ritardo:0,binario:'1',stato:'In orario'},
+{id:2,kind:'partenze',numero:'RV 3118',localita:'Savona',orario:'10:05',ritardo:5,binario:'2',stato:'In partenza'},
+{id:3,kind:'arrivi',numero:'REG 2107',localita:'Alba',orario:'09:55',ritardo:0,binario:'1',stato:'In arrivo'},
+{id:4,kind:'arrivi',numero:'RV 3121',localita:'Asti',orario:'10:18',ritardo:10,binario:'2',stato:'In arrivo'}
+];
+let trains=load(),kind='partenze';
+const $=id=>document.getElementById(id);
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY));return Array.isArray(x)?x:demo.slice()}catch(e){return demo.slice()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(trains))}catch(e){alert('Il browser non consente il salvataggio. Puoi comunque usare il tabellone durante questa apertura.')}} 
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderBoard(k,target){const list=trains.filter(t=>t.kind===k).sort((a,b)=>a.orario.localeCompare(b.orario));$(target).innerHTML=list.length?list.map(t=>`<tr><td>${esc(t.numero)}</td><td>${esc(t.localita)}</td><td>${esc(t.orario)}</td><td>${t.ritardo?`+${t.ritardo}`:'—'}</td><td>${esc(t.binario)}</td></tr>`).join(''):`<tr><td colspan="5" class="empty">Nessun treno programmato</td></tr>`}
+function renderManage(){$('manageRows').innerHTML=trains.length?trains.map(t=>`<div class="item"><div><b>${esc(t.numero)} · ${esc(t.localita)}</b><small>${t.kind==='partenze'?'Partenza':'Arrivo'} · ${esc(t.orario)} · Binario ${esc(t.binario)} · ${t.ritardo?`+${t.ritardo} min`:'Regolare'}</small></div><div class="itembuttons"><button class="secondary" type="button" data-edit="${t.id}">Modifica</button><button class="secondary" type="button" data-delete="${t.id}">Elimina</button></div></div>`).join(''):'Nessun treno inserito.'}
+function render(){renderBoard('partenze','partenzeBody');renderBoard('arrivi','arriviBody');renderManage()}
+function showManage(show){$('manage').classList.toggle('open',show);$('manage').setAttribute('aria-hidden',String(!show));$('manageBtn').textContent=show?'✕ Chiudi gestione':'⚙ Gestione treni';if(show)$('manage').scrollIntoView({behavior:'smooth',block:'start'})}
+$('manageBtn').addEventListener('click',()=>showManage(!$('manage').classList.contains('open')));
+$('closeBtn').addEventListener('click',()=>showManage(false));
+document.querySelectorAll('[data-kind]').forEach(b=>b.addEventListener('click',()=>{kind=b.dataset.kind;document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x===b))}));
+$('trainForm').addEventListener('submit',e=>{e.preventDefault();const t={id:Date.now(),kind,numero:$('numero').value.trim(),localita:$('localita').value.trim(),orario:$('orario').value,ritardo:Number($('ritardo').value),binario:$('binario').value.trim(),stato:$('stato').value};if(!t.numero||!t.localita||!t.orario||!t.binario)return;trains.push(t);save();render();$('trainForm').reset();$('orario').value='10:30';alert('Treno aggiunto al tabellone!')});
+$('manageRows').addEventListener('click',e=>{const del=e.target.dataset.delete,edit=e.target.dataset.edit;if(del){trains=trains.filter(t=>String(t.id)!==del);save();render()}if(edit){const t=trains.find(x=>String(x.id)===edit);if(!t)return;kind=t.kind;document.querySelectorAll('[data-kind]').forEach(b=>b.classList.toggle('active',b.dataset.kind===kind));$('numero').value=t.numero;$('localita').value=t.localita;$('orario').value=t.orario;$('ritardo').value=String(t.ritardo);$('binario').value=t.binario;$('stato').value=t.stato;trains=trains.filter(x=>String(x.id)!==edit);save();render();$('numero').focus()}});
+$('resetBtn').addEventListener('click',()=>{if(confirm('Vuoi sostituire i treni attuali con i dati demo?')){trains=demo.map(t=>({...t}));save();render()}});
+render();
+})();
+</script>
+</body></html>
